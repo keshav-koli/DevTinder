@@ -52,19 +52,19 @@ requestRouter.post('/request/receive/:status/:requestId', loginAuth, async (req,
         let loggedInId = req.user._id;
         console.log(loggedInId);
         let allowedStatus = ['accepted', 'rejected'];
-        if (!allowedStatus.includes(status)) return res.status(400).send('Status is invalid');
+        if (!allowedStatus.includes(status)) return res.status(400).send(`${status} is invalid Status`);
 
         const connectionRequest = await ConnectionRequest.findOne({
             _id: requestId,
             toUserId: loggedInId,
             status: 'interested'
         });
-        if (!connectionRequest) return res.status(400).send('No Connnection found');
+        if (!connectionRequest) return res.status(400).send('No Connnection found for this request Id : ' + requestId);
 
         connectionRequest.status = status;
         await connectionRequest.save();
         res.send({
-            message:`you accepted request successfully`
+            message: `you ${status} request successfully`
         })
     } catch (err) {
         res.status(500).send(err.message)

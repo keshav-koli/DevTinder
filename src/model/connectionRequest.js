@@ -1,13 +1,16 @@
 const mongoose = require('mongoose');
+const User = require('./user');
 
 
 const ConnectionRequestSchema = new mongoose.Schema({
     fromUserId: {
         type: mongoose.Schema.Types.ObjectId,
+        ref: User,
         required: true
     },
     toUserId: {
         type: mongoose.Schema.Types.ObjectId,
+        ref: User,
         required: true
     },
     status: {
@@ -23,7 +26,7 @@ const ConnectionRequestSchema = new mongoose.Schema({
     }
 )
 
-ConnectionRequestSchema.index({fromUserId:1,toUserId:1})
+ConnectionRequestSchema.index({ fromUserId: 1, toUserId: 1 })
 
 ConnectionRequestSchema.pre("save", async function () {
     // Use .equals() to properly compare two Mongoose ObjectIds

@@ -4,6 +4,7 @@ const profileRouter = require('./routes/profileRouter')
 const authRouter = require('./routes/authRouter')
 // const cookieParse = require('cookie-parser');
 const requestRouter = require('./routes/requestRouter');
+const userRouter = require('./routes/userRouter');
 
 
 const app = express();
@@ -13,7 +14,7 @@ app.use(express.json())
 app.use('/', authRouter)
 app.use('/', profileRouter)
 app.use('/', requestRouter)
-
+app.use('/', userRouter)
 
 
 testConnection().then((res) => {
