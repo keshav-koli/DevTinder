@@ -1,15 +1,16 @@
 const express = require('express');
 const { loginAuth } = require('../middleware/auth');
 const ConnectionRequest = require('../model/connectionRequest');
+const User = require('../model/user');
 const userRouter = express.Router();
 
-const ExtraData = 'firstName lastName email phoneNumber';
+const onlyNeededInfo = 'firstName lastName email phoneNumber photoUrl';
 userRouter.get('/user/requests/received', loginAuth, async (req, res) => {
     try {
         const loggedInUser = req.user;
         const userInterestedData = await ConnectionRequest.find({
             toUserId: loggedInUser._id, status: 'interested'
-        }).populate("fromUserId", ExtraData)
+        }).populate("fromUserId", onlyNeededInfo)
         if (!userInterestedData) return res.status(200).send('No request found');
         const data = userInterestedData.map(item => item.fromUserId);
         res.json({
@@ -30,7 +31,7 @@ userRouter.get('/user/connections/received', loginAuth, async (req, res) => {
             $or: [
                 { toUserId: loggedInUser._id, status: 'accepted' }, { fromUserId: loggedInUser._id, status: 'accepted' }
             ]
-        }).populate('fromUserId', ExtraData).populate('toUserId', ExtraData);
+        }).populate('fromUserId', onlyNeededInfo).populate('toUserId', onlyNeededInfo);
 
         if (!userInterestedData) return res.status(200).send('No request found');
 
@@ -48,6 +49,37 @@ userRouter.get('/user/connections/received', loginAuth, async (req, res) => {
 
     } catch (error) {
         res.status(500).send(error.message);
+    }
+})
+
+
+userRouter.get('/user/feed', loginAuth, async (req, res) => {
+    try {
+        const loggedInUser = req.user;
+        const connectionRequestOfUser = await ConnectionRequest.find({
+            $or: [
+                { fromUserId: loggedInUser._id },
+                { toUserId: loggedInUser._id }
+            ]
+        }).select('fromUserId toUserId status').populate('fromUserId', 'firstName').populate('toUserId', 'firstName')
+
+        const hideUserFromFeed = new Set();
+        connectionRequestOfUser.forEach(element => {
+            hideUserFromFeed.add(element.fromUserId._id.toString())
+            hideUserFromFeed.add(element.toUserId._id.toString())
+        });
+
+        const data = await User.find({
+            $and: [
+                { _id: { $nin: Array.from(hideUserFromFeed) } },
+                { _id: { $ne: loggedInUser._id } }
+            ]
+        }).select(onlyNeededInfo)
+
+        res.json({ message: "Data fetched Successfully", data })
+
+    } catch (err) {
+        res.status(500).send(err.message);
     }
 })
 
