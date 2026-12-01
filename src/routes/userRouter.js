@@ -55,6 +55,12 @@ userRouter.get('/user/connections/received', loginAuth, async (req, res) => {
 
 userRouter.get('/user/feed', loginAuth, async (req, res) => {
     try {
+        const page =parseInt( req.query.page) || 1;
+        let limit =parseInt(req.query.limit) || 10;
+        limit = limit > 50 ? 50 : limit;
+        let skip = (page - 1) * limit;
+
+
         const loggedInUser = req.user;
         const connectionRequestOfUser = await ConnectionRequest.find({
             $or: [
@@ -74,7 +80,7 @@ userRouter.get('/user/feed', loginAuth, async (req, res) => {
                 { _id: { $nin: Array.from(hideUserFromFeed) } },
                 { _id: { $ne: loggedInUser._id } }
             ]
-        }).select(onlyNeededInfo)
+        }).select(onlyNeededInfo).skip(skip).limit(limit)
 
         res.json({ message: "Data fetched Successfully", data })
 
