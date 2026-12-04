@@ -32,16 +32,19 @@ authRouter.post('/login', async (req, res) => {
     try {
         const { email, password } = req.body;
         const userDetails = await User.findOne({ email: email });
-        if (!userDetails) throw new Error('Invalid credentail');
+        if (!userDetails) throw new Error('No User Found');
         const matchPassword = await userDetails.validatePassword(password);
-        if (!matchPassword) throw new Error('Invalid password')
+        if (!matchPassword) throw new Error('Invalid Credential')
         else {
             const jwtToken = userDetails.jwtToken();
             res.cookie('Token', jwtToken, { expires: new Date(Date.now() + 8 * 3600000) })
-            res.send('Login successfully!!!')
+            res.json({
+                message: 'Login successfully!!!',
+                data: userDetails
+            })
         }
     } catch (err) {
-        res.status(400).send("Error: " + err)
+        res.status(400).json({ message: err.message })
     }
 })
 
