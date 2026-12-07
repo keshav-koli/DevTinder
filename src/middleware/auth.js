@@ -33,7 +33,9 @@ const userAuth = (req, res, next) => {
 const loginAuth = async (req, res, next) => {
     try {
         const { Token } = req.cookies;
-        if (!Token) throw new Error('please login again')
+        if (!Token){
+            return res.status(401).send('Please Login Again')
+        }
         const decodedMessage = jwt.verify(Token, 'DevTinder@123');
         const { _id } = decodedMessage;
         const userDetails = await User.findById(_id);

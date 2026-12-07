@@ -4,7 +4,7 @@ const ConnectionRequest = require('../model/connectionRequest');
 const User = require('../model/user');
 const userRouter = express.Router();
 
-const onlyNeededInfo = 'firstName lastName email phoneNumber photoUrl';
+const onlyNeededInfo = 'firstName lastName email phoneNumber photoUrl about gender';
 userRouter.get('/user/requests/received', loginAuth, async (req, res) => {
     try {
         const loggedInUser = req.user;

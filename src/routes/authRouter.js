@@ -52,7 +52,7 @@ authRouter.post('/login', async (req, res) => {
 authRouter.get('/logout', async (req, res) => {
     try {
         res.cookie('Token', null, { expires: new Date(Date.now()) })
-        res.send('Logout Sucessfully!!!')
+        res.json({message:'Logout Sucessfully!!!'})
     } catch (err) {
         res.status(400).send(err.message)
     }
